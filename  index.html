@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Передача дел — Университетская клиника</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Raleway:wght@300;400;500;600&display=swap');
+
+  :root {
+    --green: #99D343;
+    --red: #C43520;
+    --dark: #1a1a2e;
+    --mid: #2d2d4e;
+    --light: #f8f9fa;
+    --text: #2c2c3e;
+    --muted: #8888aa;
+    --white: #ffffff;
+    --shadow: 0 4px 24px rgba(26,26,46,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Raleway', sans-serif;
+    background: #f0f2f8;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--mid) 100%);
+    color: white;
+    padding: 40px 32px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(153,211,67,0.12);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(196,53,32,0.10);
+  }
+  .header-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .header-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    background: var(--white);
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid #e8eaf2;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .progress-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .progress-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dark);
+  }
+  .progress-bar-bg {
+    height: 6px;
+    background: #e8eaf2;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), #6db82e);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  /* CONTAINER */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  /* PREP BLOCK */
+  .prep-block {
+    margin: 24px 0 8px;
+    background: linear-gradient(135deg, #fff8f0, #fff3eb);
+    border: 1.5px solid #f4873b33;
+    border-radius: 16px;
+    padding: 20px 20px 16px;
+  }
+  .prep-block .day-title {
+    color: #e07020;
+    border-left-color: #f4873b;
+  }
+
+  /* DAY CARD */
+  .day-card {
+    background: var(--white);
+    border-radius: 16px;
+    margin: 16px 0;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .day-header {
+    padding: 18px 20px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid #f0f2f8;
+  }
+  .day-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: white;
+    flex-shrink: 0;
+  }
+  .day-badge.d1 { background: linear-gradient(135deg, #1a1a2e, #3a3a6e); }
+  .day-badge.d2 { background: linear-gradient(135deg, #99D343, #6db82e); }
+  .day-badge.d3 { background: linear-gradient(135deg, #C43520, #a02010); }
+  .day-badge.d4 { background: linear-gradient(135deg, #2d6a9f, #1a4a7f); }
+  .day-badge.prep { background: linear-gradient(135deg, #f4873b, #d06020); }
+
+  .day-info { flex: 1; }
+  .day-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 3px;
+    border-left: 3px solid transparent;
+    padding-left: 0;
+  }
+  .day-date {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .day-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .day-pct {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    min-width: 32px;
+    text-align: right;
+  }
+  .day-mini-bar {
+    width: 60px;
+    height: 4px;
+    background: #e8eaf2;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .day-mini-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 99px;
+    transition: width 0.4s;
+    width: 0%;
+  }
+  .chevron {
+    font-size: 14px;
+    color: var(--muted);
+    transition: transform 0.3s;
+    margin-left: 6px;
+    flex-shrink: 0;
+  }
+  .day-header.open .chevron { transform: rotate(180deg); }
+
+  /* SECTION */
+  .day-body { display: none; padding: 0 20px 16px; }
+  .day-body.open { display: block; }
+
+  .section-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 18px 0 10px;
+  }
+
+  /* TASK */
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 4px;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+  .task:hover { background: #f5f7ff; }
+  .task.done { background: #f0fbe8; }
+
+  .task-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid #d0d4e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+  }
+  .task.done .task-check {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .task-check::after {
+    content: '';
+    width: 5px;
+    height: 9px;
+    border: 2px solid white;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translateY(-1px);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .task.done .task-check::after { opacity: 1; }
+
+  .task-text {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text);
+    font-weight: 400;
+    transition: color 0.2s;
+  }
+  .task.done .task-text {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: #b0c8a0;
+  }
+
+  .task-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .tag-access { background: #e8f5e9; color: #2e7d32; }
+  .tag-project { background: #e3f2fd; color: #1565c0; }
+  .tag-people { background: #fce4ec; color: #c2185b; }
+  .tag-doc { background: #fff3e0; color: #e65100; }
+  .tag-urgent { background: #ffeaea; color: #c43520; }
+
+  /* ADVICE BLOCK */
+  .advice {
+    background: linear-gradient(135deg, #1a1a2e, #2d2d4e);
+    border-radius: 16px;
+    padding: 22px 20px;
+    margin: 20px 0;
+    color: white;
+  }
+  .advice-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .advice p {
+    font-size: 13px;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.75);
+    font-weight: 300;
+  }
+  .advice strong { color: white; font-weight: 600; }
+
+  /* COMPLETE BANNER */
+  .complete-banner {
+    display: none;
+    background: linear-gradient(135deg, var(--green), #6db82e);
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin: 20px 0;
+    text-align: center;
+    color: white;
+  }
+  .complete-banner.show { display: block; animation: popIn 0.5s cubic-bezier(.175,.885,.32,1.275); }
+  .complete-banner h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .complete-banner p { font-size: 13px; opacity: 0.85; }
+
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* RESET */
+  .reset-btn {
+    display: block;
+    width: 100%;
+    margin: 8px 0 0;
+    padding: 12px;
+    background: none;
+    border: 1.5px solid #e0e4f0;
+    border-radius: 10px;
+    font-family: 'Raleway', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">Университетская клиника · Архангельск</div>
+  <h1>Передача дел<br>Марии Поповой</h1>
+  <div class="header-sub">2–5 июня 2026 · 4 рабочих дня</div>
+</div>
+
+<div class="progress-wrap">
+  <div class="container">
+    <div class="progress-top">
+      <span class="progress-label">Общий прогресс</span>
+      <span class="progress-count" id="globalCount">0 / 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="globalBar"></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- PREP -->
+  <div class="prep-block day-card" style="margin-top:24px;">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-badge prep">★</div>
+      <div class="day-info">
+        <div class="day-title">Подготовить до 2 июня</div>
+        <div class="day-date">Сделайте это заранее — сэкономит время на передаче</div>
+      </div>
+      <div class="day-progress">
+        <span class="day-pct">0%</span>
+        <div class="day-mini-bar"><div class="day-mini-fill"></div></div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="section-title">Документы и папки</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Создать папку «Передача дел» на Яндекс Диске и собрать туда все актуальные документы, таблицы, брифы, ТЗ</div>
+        <span class="task-tag tag-doc">📁 Диск</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Составить документ «Контакты подрядчиков»: имя, телефон, мессенджер, что делает, условия работы</div>
+        <span class="task-tag tag-doc">📋 Документ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Написать короткую записку по каждому активному проекту: статус / что сделано / следующий шаг / дедлайн</div>
+        <span class="task-tag tag-doc">📋 Документ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Подготовить список всех логинов и паролей для передачи (лично или через защищённый канал)</div>
+        <span class="task-tag tag-access">🔑 Доступы</span>
+      </div>
+      <div class="section-title">Организационное</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Предупредить Кристину (бренд-менеджер) о выходе Марии — попросить быть ориентиром в первый месяц</div>
+        <span class="task-tag tag-people">👤 Люди</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Предупредить SMM-специалиста Елену (аутсорс) о смене куратора — она должна быть готова к знакомству</div>
+        <span class="task-tag tag-people">👤 Люди</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 1 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-badge d1">1</div>
+      <div class="day-info">
+        <div class="day-title">День 1 — Знакомство и доступы</div>
+        <div class="day-date">2 июня (вторник)</div>
+      </div>
+      <div class="day-progress">
+        <span class="day-pct">0%</span>
+        <div class="day-mini-bar"><div class="day-mini-fill"></div></div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="section-title">Утро — представление</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Представить Марию в общем чате сотрудников: кто, в какой роли, с какого числа</div>
+        <span class="task-tag tag-people">👤 Люди</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Провести по клинике, показать кабинеты ключевых сотрудников и рабочее место отдела</div>
+        <span class="task-tag tag-people">👤 Люди</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Познакомить лично: директор Урбан П.О., главный врач, бренд-менеджер Кристина, администраторы регистратуры</div>
+        <span class="task-tag tag-people">👤 Люди</span>
+      </div>
+      <div class="section-title">Доступы — передать в первый день</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Яндекс Диск — открыть доступ к папке отдела и папке «Передача дел»</div>
+        <span class="task-tag tag-access">🔑 Доступ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Фирменный стиль: логотипы, шаблоны, фото- и видеоархив клиник</div>
+        <span class="task-tag tag-access">🔑 Доступ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Админки сайтов: uniklinika.ru и semklinika.ru</div>
+        <span class="task-tag tag-access">🔑 Доступ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Кабинеты агрегаторов: 2ГИС, Яндекс Карты, ПроДокторов, СберЗдоровье, НаПоправку, Докту</div>
+        <span class="task-tag tag-access">🔑 Доступ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Яндекс Метрика по всем сайтам</div>
+        <span class="task-tag tag-access">🔑 Доступ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Рекламные кабинеты: Яндекс Директ, ВКонтакте</div>
+        <span class="task-tag tag-access">🔑 Доступ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Корпоративная почта и рабочие мессенджеры</div>
+        <span class="task-tag tag-access">🔑 Доступ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Рабочие таблицы: медиаплан, контент-план, бюджеты</div>
+        <span class="task-tag tag-access">🔑 Доступ</span>
+      </div>
+      <div class="section-title">Документы</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Передать действующие договоры с подрядчиками (SMM, типография, дизайнеры, разработчики)</div>
+        <span class="task-tag tag-doc">📋 Документ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Передать документ «Контакты подрядчиков» с пометками по каждому</div>
+        <span class="task-tag tag-doc">📋 Документ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Передать текущий рекламный бюджет и остатки на период</div>
+        <span class="task-tag tag-doc">📋 Документ</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 2 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-badge d2">2</div>
+      <div class="day-info">
+        <div class="day-title">День 2 — Активные проекты</div>
+        <div class="day-date">3 июня (среда)</div>
+      </div>
+      <div class="day-progress">
+        <span class="day-pct">0%</span>
+        <div class="day-mini-bar"><div class="day-mini-fill"></div></div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="section-title">Проекты — устно + документация</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Медиаплан июль–декабрь: текущий статус, логика августовского усиления, планируемые каналы и бюджеты</div>
+        <span class="task-tag tag-project">🎯 Проект</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Личный кабинет клиента: статус разработки, контакты разработчика, ТЗ, дедлайны, где хранится документация</div>
+        <span class="task-tag tag-project">🎯 Проект</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Сайт semklinika.ru: статус перехода на новый шаблон, что сделано/не сделано, контакты разработчика, доступы</div>
+        <span class="task-tag tag-project">🎯 Проект</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Навигация по клиникам: что заказано, что в работе, контакты подрядчика по изготовлению, сроки</div>
+        <span class="task-tag tag-project">🎯 Проект</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">CRM для внутренних коммуникаций: передать список рассмотренных вариантов и критерии выбора</div>
+        <span class="task-tag tag-project">🎯 Проект</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Задача по оптимизации рекламного бюджета: контекст, логика, особая важность SEO для semklinika.ru</div>
+        <span class="task-tag tag-project">🎯 Проект</span>
+      </div>
+      <div class="section-title">Знакомство с командой</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Представить Марию SMM-специалисту Елене (аутсорс) — созвон или переписка, объяснить формат работы</div>
+        <span class="task-tag tag-people">👤 Люди</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Представить Марию бренд-менеджеру Кристине — объяснить зоны пересечения по контент-плану</div>
+        <span class="task-tag tag-people">👤 Люди</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 3 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-badge d3">3</div>
+      <div class="day-info">
+        <div class="day-title">День 3 — Процессы и агрегаторы</div>
+        <div class="day-date">4 июня (четверг)</div>
+      </div>
+      <div class="day-progress">
+        <span class="day-pct">0%</span>
+        <div class="day-mini-bar"><div class="day-mini-fill"></div></div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="section-title">SMM и контент</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Показать действующий контент-план на июнь: что утверждено, что в работе у Елены</div>
+        <span class="task-tag tag-doc">📋 Процесс</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Объяснить процесс утверждения контента: кто присылает, в какие сроки, кто согласует (Мария + Кристина)</div>
+        <span class="task-tag tag-doc">📋 Процесс</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Передать редполитику и tone of voice, если зафиксированы письменно</div>
+        <span class="task-tag tag-doc">📋 Процесс</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Показать архив отвеченных отзывов — как выстроена работа на 2ГИС, Яндекс Картах, ПроДокторов</div>
+        <span class="task-tag tag-doc">📋 Процесс</span>
+      </div>
+      <div class="section-title">Медицинские агрегаторы</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">ПроДокторов: передать доступ, показать статус прайсов, список врачей, неотвеченные отзывы</div>
+        <span class="task-tag tag-urgent">🔴 Важно</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">СберЗдоровье: передать доступ, сверить актуальность данных</div>
+        <span class="task-tag tag-urgent">🔴 Важно</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">НаПоправку: передать доступ, сверить актуальность данных</div>
+        <span class="task-tag tag-urgent">🔴 Важно</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Докту: передать доступ, сверить актуальность данных</div>
+        <span class="task-tag tag-urgent">🔴 Важно</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Передать информацию о тестировавшихся платных сервисах агрегаторов и результатах</div>
+        <span class="task-tag tag-doc">📋 Документ</span>
+      </div>
+      <div class="section-title">Бюджет и аналитика</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Передать текущую структуру рекламного бюджета и логику распределения по каналам</div>
+        <span class="task-tag tag-doc">📋 Документ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Показать, где хранятся отчёты по эффективности рекламных кампаний</div>
+        <span class="task-tag tag-doc">📋 Документ</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 4 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-badge d4">4</div>
+      <div class="day-info">
+        <div class="day-title">День 4 — Финал и договорённости</div>
+        <div class="day-date">5 июня (пятница)</div>
+      </div>
+      <div class="day-progress">
+        <span class="day-pct">0%</span>
+        <div class="day-mini-bar"><div class="day-mini-fill"></div></div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="section-title">Финальные встречи</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Финальное знакомство Марии с директором Урбан П.О. и главным врачом — обозначить формат взаимодействия</div>
+        <span class="task-tag tag-people">👤 Люди</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Договориться: по каким вопросам Мария идёт к директору, по каким к главному врачу, по каким к Кристине</div>
+        <span class="task-tag tag-people">👤 Люди</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Обсудить и зафиксировать формат отчётности Марии перед руководством на период декрета</div>
+        <span class="task-tag tag-doc">📋 Процесс</span>
+      </div>
+      <div class="section-title">Приоритеты на июнь — зафиксировать письменно</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Топ-3 задачи Марии на июнь: медиаплан июль–декабрь, агрегаторы, контент-план июля</div>
+        <span class="task-tag tag-urgent">🔴 Важно</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Зафиксировать дедлайны по всем активным проектам письменно — передать Марии документом</div>
+        <span class="task-tag tag-urgent">🔴 Важно</span>
+      </div>
+      <div class="section-title">Финальный чек-ин</div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Проверить: Мария может самостоятельно войти во все кабинеты и открыть все таблицы</div>
+        <span class="task-tag tag-access">🔑 Доступы</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Проверить: по каждому активному проекту есть письменная записка со статусом и следующим шагом</div>
+        <span class="task-tag tag-doc">📋 Документ</span>
+      </div>
+      <div class="task" onclick="toggleTask(this)">
+        <div class="task-check"></div>
+        <div class="task-text">Договориться о формате связи в декрете: по каким вопросам и в каком формате Мария может обратиться к вам</div>
+        <span class="task-tag tag-people">👤 Люди</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="advice">
+    <div class="advice-label">💡 Совет</div>
+    <p>Мария — сильный digital-специалист. Медицинской специфики пока нет, и это нормально. <strong>Попросите Кристину быть ориентиром</strong> по внутренней логике клиник в первый месяц — это снимет нагрузку с директора и главного врача по операционным вопросам.<br><br>Главное, что должна вынести Мария за 4 дня: <strong>все доступы, все контакты, статус каждого проекта</strong>. Остальное придёт в процессе.</p>
+  </div>
+
+  <div class="complete-banner" id="completeBanner">
+    <h2>🎉 Все дела переданы!</h2>
+    <p>Удачного декрета — и скорейшего возвращения 💚</p>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">↺ Сбросить все отметки</button>
+
+</div>
+
+<script>
+  function toggleDay(header) {
+    header.classList.toggle('open');
+    const body = header.nextElementSibling;
+    body.classList.toggle('open');
+  }
+
+  function toggleTask(task) {
+    task.classList.toggle('done');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const allTasks = document.querySelectorAll('.task');
+    const doneTasks = document.querySelectorAll('.task.done');
+    const total = allTasks.length;
+    const done = doneTasks.length;
+
+    // Global
+    document.getElementById('globalCount').textContent = done + ' / ' + total;
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+    document.getElementById('globalBar').style.width = pct + '%';
+
+    // Per day
+    document.querySelectorAll('.day-card').forEach(card => {
+      const tasks = card.querySelectorAll('.task');
+      const doneInDay = card.querySelectorAll('.task.done');
+      const dayTotal = tasks.length;
+      const dayDone = doneInDay.length;
+      const dayPct = dayTotal > 0 ? Math.round(dayDone / dayTotal * 100) : 0;
+      const pctEl = card.querySelector('.day-pct');
+      const fillEl = card.querySelector('.day-mini-fill');
+      if (pctEl) pctEl.textContent = dayPct + '%';
+      if (fillEl) fillEl.style.width = dayPct + '%';
+    });
+
+    // Complete banner
+    const banner = document.getElementById('completeBanner');
+    if (done === total && total > 0) {
+      banner.classList.add('show');
+      banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      banner.classList.remove('show');
+    }
+
+    // Save
+    const states = [];
+    allTasks.forEach(t => states.push(t.classList.contains('done') ? 1 : 0));
+    try { localStorage.setItem('checklist_v1', JSON.stringify(states)); } catch(e) {}
+  }
+
+  function resetAll() {
+    if (!confirm('Сбросить все отметки?')) return;
+    document.querySelectorAll('.task.done').forEach(t => t.classList.remove('done'));
+    updateProgress();
+  }
+
+  // Restore
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('checklist_v1') || '[]');
+      const allTasks = document.querySelectorAll('.task');
+      allTasks.forEach((t, i) => { if (saved[i]) t.classList.add('done'); });
+    } catch(e) {}
+    updateProgress();
+    // Open first day by default
+    const firstHeader = document.querySelector('.day-header');
+    if (firstHeader) {
+      firstHeader.classList.add('open');
+      firstHeader.nextElementSibling.classList.add('open');
+    }
+  });
+</script>
+</body>
+</html>
